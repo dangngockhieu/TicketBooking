@@ -39,6 +39,7 @@
         <maven.compiler.target>21</maven.compiler.target>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
         <spring-cloud.version>2025.1.3</spring-cloud.version>
+        <common.version>0.0.1-SNAPSHOT</common.version>
     </properties>
 
     <dependencyManagement>
@@ -56,7 +57,7 @@
             <dependency>
                 <groupId>com.ticketbooking</groupId>
                 <artifactId>common</artifactId>
-                <version>${project.version}</version>
+                <version>${common.version}</version>
             </dependency>
         </dependencies>
     </dependencyManagement>

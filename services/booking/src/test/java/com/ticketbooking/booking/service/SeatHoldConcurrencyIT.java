@@ -65,34 +65,41 @@ class SeatHoldConcurrencyIT {
         int availableQuantity = 10;
         int concurrentRequests = 50;
 
-        ExecutorService executor = Executors.newFixedThreadPool(20);
+        ExecutorService executor = Executors.newFixedThreadPool(concurrentRequests);
         CountDownLatch readyLatch = new CountDownLatch(concurrentRequests);
         CountDownLatch startLatch = new CountDownLatch(1);
         CountDownLatch doneLatch = new CountDownLatch(concurrentRequests);
         AtomicInteger succeeded = new AtomicInteger();
         AtomicInteger rejected = new AtomicInteger();
 
-        for (int i = 0; i < concurrentRequests; i++) {
-            executor.submit(() -> {
-                readyLatch.countDown();
-                try {
-                    startLatch.await();
-                    seatHoldService.hold(eventId, ticketClassId, 1, availableQuantity);
-                    succeeded.incrementAndGet();
-                } catch (ConflictException e) {
-                    rejected.incrementAndGet();
-                } catch (InterruptedException e) {
-                    Thread.currentThread().interrupt();
-                } finally {
-                    doneLatch.countDown();
-                }
-            });
-        }
+        // Each request must reach the barrier before any request is released.
+        try {
+            for (int i = 0; i < concurrentRequests; i++) {
+                executor.submit(() -> {
+                    readyLatch.countDown();
+                    try {
+                        startLatch.await();
+                        seatHoldService.hold(eventId, ticketClassId, 1, availableQuantity);
+                        succeeded.incrementAndGet();
+                    } catch (ConflictException e) {
+                        rejected.incrementAndGet();
+                    } catch (InterruptedException e) {
+                        Thread.currentThread().interrupt();
+                    } finally {
+                        doneLatch.countDown();
+                    }
+                });
+            }
 
-        assertTrue(readyLatch.await(10, TimeUnit.SECONDS), "Các luồng không sẵn sàng kịp thời gian chờ");
-        startLatch.countDown();
-        assertTrue(doneLatch.await(30, TimeUnit.SECONDS), "Các luồng không hoàn thành kịp thời gian chờ");
-        executor.shutdown();
+            assertTrue(readyLatch.await(10, TimeUnit.SECONDS), "Các luồng không sẵn sàng kịp thời gian chờ");
+            startLatch.countDown();
+            assertTrue(doneLatch.await(30, TimeUnit.SECONDS), "Các luồng không hoàn thành kịp thời gian chờ");
+        } finally {
+            // Release and stop workers even when a readiness/completion assertion fails.
+            startLatch.countDown();
+            executor.shutdownNow();
+            assertTrue(executor.awaitTermination(5, TimeUnit.SECONDS), "Worker threads did not terminate");
+        }
 
         assertEquals(10, succeeded.get(), "Phải có đúng 10 luồng giữ chỗ thành công");
         assertEquals(40, rejected.get(), "40 luồng còn lại phải bị từ chối vì hết vé");

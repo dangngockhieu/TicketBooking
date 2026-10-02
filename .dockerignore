@@ -1,0 +1,27 @@
+# Keep credentials, local artifacts and unrelated content out of BuildKit.
+.git
+.github
+graphify-out
+.codex
+.agents
+**/target
+**/.env
+**/.env.*
+**/*.env
+**/secrets
+**/*.pem
+**/*.key
+**/*.p12
+**/*.jks
+**/.venv
+**/venv
+**/__pycache__
+**/.pytest_cache
+**/node_modules
+**/uploads
+**/*.log
+.idea
+.vscode
+docs
+k6
+monitoring

@@ -1,5 +1,3 @@
-version: '3.8'
-
 services:
   # ============================================================================
   # 1. INFRASTRUCTURE: DATABASES (5 Physical Containers)
@@ -268,12 +266,12 @@ services:
       - ticketbooking-network
 
   # ============================================================================
-  # 3. APPLICATION MICROSERVICES (Multi-Stage Built)
+  # 3. APPLICATION MICROSERVICES (published images; no production builds)
   # ============================================================================
   discovery:
-    build:
-      context: .
-      dockerfile: services/discovery/Dockerfile
+    image: ${DISCOVERY_IMAGE:?Set DISCOVERY_IMAGE to a GHCR image digest reference}
+    pull_policy: always
+    stop_grace_period: 30s
     container_name: ticketbooking-discovery
     restart: unless-stopped
     ports:
@@ -284,9 +282,9 @@ services:
       - ticketbooking-network
 
   config-server:
-    build:
-      context: .
-      dockerfile: services/config-server/Dockerfile
+    image: ${CONFIG_SERVER_IMAGE:?Set CONFIG_SERVER_IMAGE to a GHCR image digest reference}
+    pull_policy: always
+    stop_grace_period: 30s
     container_name: ticketbooking-config-server
     restart: unless-stopped
     ports:
@@ -300,9 +298,9 @@ services:
       - ticketbooking-network
 
   auth-service:
-    build:
-      context: .
-      dockerfile: services/auth/Dockerfile
+    image: ${AUTH_IMAGE:?Set AUTH_IMAGE to a GHCR image digest reference}
+    pull_policy: always
+    stop_grace_period: 30s
     container_name: ticketbooking-auth-service
     restart: unless-stopped
     ports:
@@ -344,9 +342,9 @@ services:
       - ticketbooking-network
 
   user-service:
-    build:
-      context: .
-      dockerfile: services/user/Dockerfile
+    image: ${USER_IMAGE:?Set USER_IMAGE to a GHCR image digest reference}
+    pull_policy: always
+    stop_grace_period: 30s
     container_name: ticketbooking-user-service
     restart: unless-stopped
     ports:
@@ -369,9 +367,9 @@ services:
       - ticketbooking-network
 
   catalog-service:
-    build:
-      context: .
-      dockerfile: services/catalog/Dockerfile
+    image: ${CATALOG_IMAGE:?Set CATALOG_IMAGE to a GHCR image digest reference}
+    pull_policy: always
+    stop_grace_period: 30s
     container_name: ticketbooking-catalog-service
     restart: unless-stopped
     ports:
@@ -402,9 +400,9 @@ services:
       - ticketbooking-network
 
   booking-service:
-    build:
-      context: .
-      dockerfile: services/booking/Dockerfile
+    image: ${BOOKING_IMAGE:?Set BOOKING_IMAGE to a GHCR image digest reference}
+    pull_policy: always
+    stop_grace_period: 30s
     container_name: ticketbooking-booking-service
     restart: unless-stopped
     ports:
@@ -435,9 +433,9 @@ services:
       - ticketbooking-network
 
   payment-service:
-    build:
-      context: .
-      dockerfile: services/payment/Dockerfile
+    image: ${PAYMENT_IMAGE:?Set PAYMENT_IMAGE to a GHCR image digest reference}
+    pull_policy: always
+    stop_grace_period: 30s
     container_name: ticketbooking-payment-service
     restart: unless-stopped
     ports:
@@ -466,9 +464,9 @@ services:
       - ticketbooking-network
 
   queue-service:
-    build:
-      context: .
-      dockerfile: services/queue/Dockerfile
+    image: ${QUEUE_IMAGE:?Set QUEUE_IMAGE to a GHCR image digest reference}
+    pull_policy: always
+    stop_grace_period: 30s
     container_name: ticketbooking-queue-service
     restart: unless-stopped
     ports:
@@ -491,9 +489,9 @@ services:
       - ticketbooking-network
 
   notification-service:
-    build:
-      context: .
-      dockerfile: services/notification/Dockerfile
+    image: ${NOTIFICATION_IMAGE:?Set NOTIFICATION_IMAGE to a GHCR image digest reference}
+    pull_policy: always
+    stop_grace_period: 30s
     container_name: ticketbooking-notification-service
     restart: unless-stopped
     ports:
@@ -522,9 +520,9 @@ services:
       - ticketbooking-network
 
   api-gateway:
-    build:
-      context: .
-      dockerfile: services/api-gateway/Dockerfile
+    image: ${API_GATEWAY_IMAGE:?Set API_GATEWAY_IMAGE to a GHCR image digest reference}
+    pull_policy: always
+    stop_grace_period: 30s
     container_name: ticketbooking-api-gateway
     restart: unless-stopped
     ports:
@@ -549,9 +547,9 @@ services:
   # 4. AI RECOMMENDATION & CHATBOT SERVICE (Python / FastAPI)
   # ============================================================================
   recommend-service:
-    build:
-      context: services/recommend
-      dockerfile: Dockerfile
+    image: ${RECOMMEND_IMAGE:?Set RECOMMEND_IMAGE to a GHCR image digest reference}
+    pull_policy: always
+    stop_grace_period: 30s
     container_name: ticketbooking-recommend-service
     restart: unless-stopped
     ports:

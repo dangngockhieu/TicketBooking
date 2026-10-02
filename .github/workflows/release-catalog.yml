@@ -1,0 +1,16 @@
+name: Release catalog
+on:
+  push:
+    tags:
+      - 'catalog/v*'
+permissions:
+  contents: read
+  packages: write
+concurrency:
+  group: release-catalog-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  publish:
+    uses: ./.github/workflows/publish-service.yml
+    with:
+      service: catalog

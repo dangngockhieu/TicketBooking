@@ -1,0 +1,16 @@
+name: Release config-server
+on:
+  push:
+    tags:
+      - 'config-server/v*'
+permissions:
+  contents: read
+  packages: write
+concurrency:
+  group: release-config-server-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  publish:
+    uses: ./.github/workflows/publish-service.yml
+    with:
+      service: config-server

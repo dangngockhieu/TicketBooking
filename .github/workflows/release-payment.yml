@@ -1,0 +1,16 @@
+name: Release payment
+on:
+  push:
+    tags:
+      - 'payment/v*'
+permissions:
+  contents: read
+  packages: write
+concurrency:
+  group: release-payment-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  publish:
+    uses: ./.github/workflows/publish-service.yml
+    with:
+      service: payment

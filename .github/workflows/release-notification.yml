@@ -1,0 +1,16 @@
+name: Release notification
+on:
+  push:
+    tags:
+      - 'notification/v*'
+permissions:
+  contents: read
+  packages: write
+concurrency:
+  group: release-notification-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  publish:
+    uses: ./.github/workflows/publish-service.yml
+    with:
+      service: notification

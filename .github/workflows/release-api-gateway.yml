@@ -1,0 +1,16 @@
+name: Release api-gateway
+on:
+  push:
+    tags:
+      - 'api-gateway/v*'
+permissions:
+  contents: read
+  packages: write
+concurrency:
+  group: release-api-gateway-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  publish:
+    uses: ./.github/workflows/publish-service.yml
+    with:
+      service: api-gateway

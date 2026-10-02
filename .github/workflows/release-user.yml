@@ -1,0 +1,16 @@
+name: Release user
+on:
+  push:
+    tags:
+      - 'user/v*'
+permissions:
+  contents: read
+  packages: write
+concurrency:
+  group: release-user-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  publish:
+    uses: ./.github/workflows/publish-service.yml
+    with:
+      service: user
